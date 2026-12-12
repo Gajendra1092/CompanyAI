@@ -1,11 +1,7 @@
-from langchain.tools import tool
+from langchain import tools
+from rag_functions import retrieve_context
 
-@tool
-def multiply(a: int, b: int) -> int:
-    """Multiply `a` and `b`.
-
-    Args:
-        a: First int
-        b: Second int
-    """
-    return a * b
+@tool(response_format="content_and_artifact")
+def retrieve_info(query: str):
+    """Find relevant passages in indexed documents."""
+    return retrieve_context(query)
