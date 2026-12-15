@@ -124,13 +124,7 @@ def retrieve_context(query: str):
     return serialized, retrieved_docs
 
 
-# @tool
-# def web_search(query: str) -> str:
-#     """Search the web for real-time information when the uploaded documents do not contain the answer."""
-#     search = DuckDuckGoSearchRun()
-#     try:
-#         return search.run(query)
-#     except Exception as e:
+
 
 
     
