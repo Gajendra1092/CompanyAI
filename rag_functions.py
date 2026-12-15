@@ -1,3 +1,7 @@
+from dotenv import load_dotenv
+load_dotenv()
+
+
 import os
 import sys
 from datetime import datetime
@@ -14,7 +18,7 @@ from langchain_community.document_compressors import FlashrankRerank
 embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
 
 PERSIST_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "chroma_db"
+    os.path.dirname(os.path.abspath(__file__)), "chroma_db"
 )
 
 # setting up vector DB.
@@ -26,6 +30,11 @@ vector_store = Chroma(
 
 # Global variables for caching retrievers and rerankers
 _cached_bm25_retriever = None
+
+def invalidate_bm25_cache():
+    """Clear the cached BM25 retriever when the document store changes."""
+    global _cached_bm25_retriever
+    _cached_bm25_retriever = None
 
 try:
     global_compressor = FlashrankRerank(top_n=3)
