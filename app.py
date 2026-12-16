@@ -1,51 +1,24 @@
-from dotenv import load_dotenv
-load_dotenv()
-
-from langchain.tools import tool
-from langchain.messages import SystemMessage
-from langchain.messages import ToolMessage
-import os
-
-from model import model
-from tools import multiply
+from langchain_core.messages import HumanMessage
+from routing import hr_graph
 
 
-system_prompt = os.getenv("SYSTEM_PROMPT")
+def main() -> None:
+    thread_id = "local-hr-demo"
+    print("HR assistant ready. Type 'exit' to quit.")
 
-tools = [multiply]
-tools_by_name = {tool.name: tool for tool in tools}
-model_with_tools = model.bind_tools(tools)
+    while True:
+        query = input("\nYou: ").strip()
+        if query.lower() in {"exit", "quit"}:
+            break
+        if not query:
+            continue
 
-def llm_call(state: dict):
-    """LLM decides whether to call a tool or not"""
-
-    return {
-        "messages": [
-            model_with_tools.invoke(
-                [
-                    SystemMessage(
-                        content=system_prompt
-                    )
-                ]
-                + state["messages"]
-            )
-        ],
-        "llm_calls": state.get('llm_calls', 0) + 1
-    }
+        result = hr_graph.invoke(
+            {"messages": [HumanMessage(content=query)]},
+            config={"configurable": {"thread_id": thread_id}},
+        )
+        print(f"HR assistant: {result['messages'][-1].content}")
 
 
-response = model.invoke("Say hello in one sentence")
-print(response.content)
-
-
-# Tool Node
-
-def tool_node(state: dict):
-    """Performs the tool call"""
-
-    result = []
-    for tool_call in state["messages"][-1].tool_calls:
-        tool = tools_by_name[tool_call["name"]]
-        observation = tool.invoke(tool_call["args"])
-        result.append(ToolMessage(content=observation, tool_call_id=tool_call["id"]))
-    return {"messages": result}
+if __name__ == "__main__":
+    main()
